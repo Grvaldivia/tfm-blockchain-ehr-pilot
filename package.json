@@ -1,0 +1,49 @@
+{
+  "name": "tfm-blockchain-ehr-chaincode",
+  "version": "1.0.0",
+  "description": "Hyperledger Fabric 2.5 smart contracts — TFM Blockchain EHR pilot (Giovanni Valdivia Bettancourt, UNIR 2026)",
+  "main": "index.js",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node index.js",
+    "lint": "eslint .",
+    "test": "jest --coverage --forceExit",
+    "test:unit": "jest --testPathPattern=tests/ --coverage --forceExit"
+  },
+  "dependencies": {
+    "fabric-contract-api": "2.5.0",
+    "fabric-shim": "2.5.0"
+  },
+  "devDependencies": {
+    "eslint": "^8.57.0",
+    "jest": "^29.7.0"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "testTimeout": 30000,
+    "collectCoverage": true,
+    "coverageDirectory": "coverage",
+    "coverageReporters": ["text", "lcov", "html"],
+    "coverageThreshold": {
+      "global": {
+        "branches": 80,
+        "functions": 85,
+        "lines": 85,
+        "statements": 85
+      }
+    }
+  },
+  "author": "Giovanni Valdivia Bettancourt",
+  "license": "MIT",
+  "keywords": [
+    "hyperledger-fabric",
+    "blockchain",
+    "ehr",
+    "gdpr",
+    "healthcare",
+    "smart-contract",
+    "chaincode"
+  ]
+}

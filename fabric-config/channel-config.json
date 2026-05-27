@@ -1,0 +1,99 @@
+{
+  "channels": [
+    {
+      "channelId": "canal-es",
+      "description": "Canal intra-jurisdiccional España — Historiales clínicos pacientes residentes en España",
+      "regulatoryFramework": "GDPR + LOPD-GDD",
+      "members": ["OrgESMSP"],
+      "chaincode": "ehr-chaincode",
+      "chaincodeVersion": "1.0",
+      "endorsementPolicy": "OR('OrgESMSP.peer')",
+      "anchorPeers": {
+        "OrgESMSP": [
+          { "host": "peer0.org-es.tfm-ehr.net", "port": 7051 }
+        ]
+      }
+    },
+    {
+      "channelId": "canal-cl",
+      "description": "Canal intra-jurisdiccional Chile — Historiales clínicos pacientes residentes en Chile",
+      "regulatoryFramework": "Ley 19.628 + Ley 21.663",
+      "members": ["OrgCLMSP"],
+      "chaincode": "ehr-chaincode",
+      "chaincodeVersion": "1.0",
+      "endorsementPolicy": "OR('OrgCLMSP.peer')",
+      "anchorPeers": {
+        "OrgCLMSP": [
+          { "host": "peer0.org-cl.tfm-ehr.net", "port": 9051 }
+        ]
+      }
+    },
+    {
+      "channelId": "canal-audit",
+      "description": "Canal de auditoría transnacional — Acceso reguladores AEPD (ES) y SERNAC (CL)",
+      "regulatoryFramework": "GDPR Art. 46 + Ley 21.663 Art. 18 (SCC)",
+      "members": ["OrgESMSP", "OrgCLMSP"],
+      "chaincode": "ehr-chaincode",
+      "chaincodeVersion": "1.0",
+      "endorsementPolicy": "AND('OrgESMSP.peer', 'OrgCLMSP.peer')",
+      "anchorPeers": {
+        "OrgESMSP": [
+          { "host": "peer0.org-es.tfm-ehr.net", "port": 7051 }
+        ],
+        "OrgCLMSP": [
+          { "host": "peer0.org-cl.tfm-ehr.net", "port": 9051 }
+        ]
+      }
+    }
+  ],
+  "organizations": [
+    {
+      "mspId": "OrgESMSP",
+      "name": "OrgES",
+      "description": "Hospital España — Org jurisdiction ES",
+      "jurisdiction": "ES",
+      "peers": [
+        { "hostname": "peer0.org-es.tfm-ehr.net", "port": 7051 },
+        { "hostname": "peer1.org-es.tfm-ehr.net", "port": 8051 }
+      ],
+      "ca": {
+        "hostname": "ca.org-es.tfm-ehr.net",
+        "port": 7054
+      }
+    },
+    {
+      "mspId": "OrgCLMSP",
+      "name": "OrgCL",
+      "description": "Hospital Chile — Org jurisdiction CL",
+      "jurisdiction": "CL",
+      "peers": [
+        { "hostname": "peer0.org-cl.tfm-ehr.net", "port": 9051 },
+        { "hostname": "peer1.org-cl.tfm-ehr.net", "port": 10051 }
+      ],
+      "ca": {
+        "hostname": "ca.org-cl.tfm-ehr.net",
+        "port": 8054
+      }
+    }
+  ],
+  "orderer": {
+    "mspId": "OrdererMSP",
+    "hostname": "orderer1.orderer.tfm-ehr.net",
+    "port": 7050,
+    "type": "etcdraft"
+  },
+  "chaincode": {
+    "name": "ehr-chaincode",
+    "version": "1.0",
+    "sequence": 1,
+    "path": "./chaincode-js",
+    "lang": "node",
+    "contracts": [
+      "ConsentContract",
+      "AccessControlContract",
+      "RevocationContract",
+      "AuditTrailContract"
+    ],
+    "initRequired": false
+  }
+}

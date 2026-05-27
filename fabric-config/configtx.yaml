@@ -1,0 +1,204 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# configtx.yaml — Channel and organization configuration for configtxgen
+#
+# Genera:
+#   · Genesis block (SistemaEHRGenesis profile → system-genesis-block)
+#   · Channel transactions: canal-es-channel, canal-cl-channel, canal-audit-channel
+#
+# Uso:
+#   configtxgen -configPath fabric-config/ -profile SistemaEHRGenesis \
+#               -channelID system-channel -outputBlock ./channel-artifacts/genesis.block
+#   configtxgen -configPath fabric-config/ -profile CanalESChannel \
+#               -channelID canal-es -outputCreateChannelTx ./channel-artifacts/canal-es.tx
+#   configtxgen -configPath fabric-config/ -profile CanalCLChannel \
+#               -channelID canal-cl -outputCreateChannelTx ./channel-artifacts/canal-cl.tx
+#   configtxgen -configPath fabric-config/ -profile CanalAuditChannel \
+#               -channelID canal-audit -outputCreateChannelTx ./channel-artifacts/canal-audit.tx
+# ─────────────────────────────────────────────────────────────────────────────
+
+Organizations:
+
+  # ─── Orderer Organization ─────────────────────────────────────────────────
+  - &OrdererOrg
+    Name: OrdererMSP
+    ID: OrdererMSP
+    MSPDir: crypto-material/ordererOrganizations/orderer.tfm-ehr.net/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('OrdererMSP.member')"
+      Writers:
+        Type: Signature
+        Rule: "OR('OrdererMSP.member')"
+      Admins:
+        Type: Signature
+        Rule: "OR('OrdererMSP.admin')"
+    OrdererEndpoints:
+      - orderer1.orderer.tfm-ehr.net:7050
+
+  # ─── OrgES: Hospital España ───────────────────────────────────────────────
+  - &OrgES
+    Name: OrgESMSP
+    ID: OrgESMSP
+    MSPDir: crypto-material/peerOrganizations/org-es.tfm-ehr.net/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('OrgESMSP.admin', 'OrgESMSP.peer', 'OrgESMSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('OrgESMSP.admin', 'OrgESMSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('OrgESMSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('OrgESMSP.peer')"
+    AnchorPeers:
+      - Host: peer0.org-es.tfm-ehr.net
+        Port: 7051
+
+  # ─── OrgCL: Hospital Chile ────────────────────────────────────────────────
+  - &OrgCL
+    Name: OrgCLMSP
+    ID: OrgCLMSP
+    MSPDir: crypto-material/peerOrganizations/org-cl.tfm-ehr.net/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('OrgCLMSP.admin', 'OrgCLMSP.peer', 'OrgCLMSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('OrgCLMSP.admin', 'OrgCLMSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('OrgCLMSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('OrgCLMSP.peer')"
+    AnchorPeers:
+      - Host: peer0.org-cl.tfm-ehr.net
+        Port: 9051
+
+# ─── Capabilities ─────────────────────────────────────────────────────────────
+Capabilities:
+  Channel: &ChannelCapabilities
+    V2_0: true
+  Orderer: &OrdererCapabilities
+    V2_0: true
+  Application: &ApplicationCapabilities
+    V2_5: true
+
+# ─── Application Defaults ─────────────────────────────────────────────────────
+Application: &ApplicationDefaults
+  Organizations:
+  Policies:
+    Readers:
+      Type: ImplicitMeta
+      Rule: "ANY Readers"
+    Writers:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+    Admins:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Admins"
+    LifecycleEndorsement:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Endorsement"
+    Endorsement:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Endorsement"
+  Capabilities:
+    <<: *ApplicationCapabilities
+
+# ─── Orderer Defaults ─────────────────────────────────────────────────────────
+Orderer: &OrdererDefaults
+  OrdererType: etcdraft
+  Addresses:
+    - orderer1.orderer.tfm-ehr.net:7050
+  BatchTimeout: 2s
+  BatchSize:
+    MaxMessageCount: 10
+    AbsoluteMaxBytes: 99 MB
+    PreferredMaxBytes: 512 KB
+  EtcdRaft:
+    Consenters:
+      - Host: orderer1.orderer.tfm-ehr.net
+        Port: 7050
+        ClientTLSCert: crypto-material/ordererOrganizations/orderer.tfm-ehr.net/orderers/orderer1.orderer.tfm-ehr.net/tls/server.crt
+        ServerTLSCert: crypto-material/ordererOrganizations/orderer.tfm-ehr.net/orderers/orderer1.orderer.tfm-ehr.net/tls/server.crt
+  Organizations:
+  Policies:
+    Readers:
+      Type: ImplicitMeta
+      Rule: "ANY Readers"
+    Writers:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+    Admins:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Admins"
+    BlockValidation:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+  Capabilities:
+    <<: *OrdererCapabilities
+
+# ─── Channel Defaults ─────────────────────────────────────────────────────────
+Channel: &ChannelDefaults
+  Policies:
+    Readers:
+      Type: ImplicitMeta
+      Rule: "ANY Readers"
+    Writers:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+    Admins:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Admins"
+  Capabilities:
+    <<: *ChannelCapabilities
+
+# ─── Profiles ─────────────────────────────────────────────────────────────────
+Profiles:
+
+  # Genesis block para el system channel
+  SistemaEHRGenesis:
+    <<: *ChannelDefaults
+    Orderer:
+      <<: *OrdererDefaults
+      Organizations:
+        - *OrdererOrg
+    Consortiums:
+      TFMEHRConsortium:
+        Organizations:
+          - *OrgES
+          - *OrgCL
+
+  # Canal intra-jurisdiccional España — sólo OrgES
+  CanalESChannel:
+    <<: *ChannelDefaults
+    Consortium: TFMEHRConsortium
+    Application:
+      <<: *ApplicationDefaults
+      Organizations:
+        - *OrgES
+
+  # Canal intra-jurisdiccional Chile — sólo OrgCL
+  CanalCLChannel:
+    <<: *ChannelDefaults
+    Consortium: TFMEHRConsortium
+    Application:
+      <<: *ApplicationDefaults
+      Organizations:
+        - *OrgCL
+
+  # Canal de auditoría transnacional — ambas organizaciones
+  CanalAuditChannel:
+    <<: *ChannelDefaults
+    Consortium: TFMEHRConsortium
+    Application:
+      <<: *ApplicationDefaults
+      Organizations:
+        - *OrgES
+        - *OrgCL

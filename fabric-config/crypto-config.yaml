@@ -1,0 +1,36 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# crypto-config.yaml — Cryptogen configuration for TFM Blockchain EHR Pilot
+#
+# Genera material criptográfico para:
+#   · 1 Orderer Organization (OrdererOrg)
+#   · 2 Peer Organizations: OrgES (España) y OrgCL (Chile)
+#
+# Uso: cryptogen generate --config=crypto-config.yaml --output="crypto-material"
+# ─────────────────────────────────────────────────────────────────────────────
+
+OrdererOrgs:
+  - Name: Orderer
+    Domain: orderer.tfm-ehr.net
+    Specs:
+      - Hostname: orderer1
+        SANS:
+          - localhost
+
+PeerOrgs:
+  # ─── OrgES: Organización Hospital España ───────────────────────────────────
+  - Name: OrgES
+    Domain: org-es.tfm-ehr.net
+    EnableNodeOUs: true   # Activa identidades peer/admin/client/orderer vía OU
+    Template:
+      Count: 2             # 2 peers: peer0.org-es + peer1.org-es
+    Users:
+      Count: 3             # Admin + User1 (doctor-ES) + User2 (paciente-ES)
+
+  # ─── OrgCL: Organización Hospital Chile ────────────────────────────────────
+  - Name: OrgCL
+    Domain: org-cl.tfm-ehr.net
+    EnableNodeOUs: true
+    Template:
+      Count: 2             # 2 peers: peer0.org-cl + peer1.org-cl
+    Users:
+      Count: 3             # Admin + User1 (doctor-CL) + User2 (paciente-CL)

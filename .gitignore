@@ -1,0 +1,38 @@
+# Artefactos generados (no versionados)
+crypto-material/
+channel-artifacts/
+node_modules/
+chaincode-js/node_modules/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Cobertura de tests
+coverage/
+.nyc_output/
+
+# Datos sensibles (nunca commitear)
+*.pem
+*.key
+*.crt
+*.p12
+.env
+.env.local
+.env.production
+
+# Fixture generados dinámicamente
+tests/fixtures/
+
+# Docker volumes locales
+.docker/
+
+# Editor
+.vscode/settings.json
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
